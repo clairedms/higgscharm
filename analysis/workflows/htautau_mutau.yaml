@@ -1,44 +1,94 @@
 # ==================================================================================
-# H -> tautau + charm, mu tau_h channel (2024, Summer24 NanoAODv15) -- STARTING POINT
+# H -> tautau + charm, mu tau_h channel (2024, Summer24 NanoAODv15) -- no correction scale factors implemented yet
 #
-# This workflow runs as it is. Everything not written here comes from
-# includes/htautau_common.yaml (objects, common selections, ~120 histograms). Until the
-# mu tau_h pair is built (TODO 2) the pair-based categories stay empty (a warning says so);
-# the gen-level category is filled from the start.
-# htautau_etau.yaml is a complete channel built the same way: use it as the example.
-# The steps are described in README_HToTauTau.md, "The mu tau_h channel: your starting point".
+# Triggers: IsoMu24 | mu20tau27_PNet
+# Trigger regions:
+#   trig_singlemu : IsoMu24,         mu pT > 25, |eta_mu| < 2.5, mu matched to the 1st leg (filter bit 1)
+#                    #-> SF: not implemented
+#   trig_mutau  : Mu20 + PNet tau27,    21 < mu pT <= 25, |eta_mu| < 2.1, tau_h pT > 27,
+#                    |eta_tau| < 2.3, both legs matched to the PNet 1mu-1tau legs (mu bit 13, tau bit 13)
+#                    #-> SF: not implemented
+#
+# tau_h objects from 20 GeV. Expected yields (replay of 2026-10-15, 109.0/fb, without trigger SFs): cH 13.6, bH 103
 #
 # Smoke test (repo root):
 #   $PY run_local.py -w htautau_mutau -y 2024 -d HplusBottom_HtoTauTau --files <file.root> --max-chunks 1 --iterative
 # ==================================================================================
 extends: includes/htautau_common
+datasets:
+  mc:
+    - dy_ll
+    - dy_tautau
+    - wjets_nlo
+    - tt
+    - singletop
+    - diboson
+    - wz
+    - qqtozz
+    - ggtozz
+    - higgs
+    - ggh_tautau
+    - qqh_tautau
+    - vh_tautau
+    - tth_nonbb
 object_selection:
-  # TODO 1 (objects): the signal muon. Override `muons` here (an overridden key keeps its place
-  #   in the build order): kinematics matched to your trigger legs, ID, isolation, impact
-  #   parameter. The common file only holds a loose placeholder. Override `taus`, `muons_study`
-  #   and `taus_study` too if your choices need it (htautau_etau.yaml overrides `electrons` and `taus`).
+  muons:
+    field: events.Muon
+    cuts:
+      - ((events.Muon.pt > 21) & (np.abs(events.Muon.eta) < 2.1)) | ((events.Muon.pt > 25) & (np.abs(events.Muon.eta) < 2.4)) # IsoMu24 lane | IsoMu20_eta2p1 + tau27 cross-trigger lane
+      - working_points.muon_id(events, 'medium')
+      - events.Muon.pfRelIso04_all < 0.15
+      - np.abs(events.Muon.dxy) < 0.045
+      - np.abs(events.Muon.dz) < 0.2
+  muons_study:
+    field: events.Muon
+    cuts:
+      - ((events.Muon.pt > 21) & (np.abs(events.Muon.eta) < 2.1)) | ((events.Muon.pt > 25) & (np.abs(events.Muon.eta) < 2.4))
+      - working_points.muon_id(events, 'medium')
+      - events.Muon.pfRelIso04_all < 0.15
+      #- np.abs(events.Muon.dxy) < 0.045
+        #- np.abs(events.Muon.dz) < 0.2
+  taus_study:
+    field: events.Tau
+    cuts:
+      - events.Tau.pt > 20
+      - np.abs(events.Tau.eta) < 2.3
+      - working_points.tau_decay_mode(events)
+      - working_points.tau_id_vsjet(events, 'Medium')
+      - working_points.tau_id_vse(events, 'VVLoose')
+      - working_points.tau_id_vsmu(events, 'VLoose')
+
+
   htt_pair:
-    # TODO 2 (pair): implement select_htt_pair_mutau in analysis/selections/object_selections.py
-    #   and its ranking (RANK_MUTAU, next to RANK_ETAU) in analysis/selections/htautau.py
     field: select_htt_pair_mutau
 event_selection:
-  # TODO 3 (triggers): choose the HLT paths (flags: analysis/selections/trigger_flags.yaml), define
-  #   gated trigger regions (HLT bit + offline cuts on the pair legs + trigger-object matching, with
-  #   the filter bits in TRIGOBJ_BITS, analysis/selections/trigger.py) and make `trigger` their OR.
-  #   Placeholder below: the single-muon flag, no offline gate, no matching.
   hlt_paths:                       # primary dataset -> flags (dict order = PD priority on data)
     Muon:
       - SingleMu
+      - MuTau_PNet
+      - MuTau_DeepTau
   selections:
-    trigger: get_trigger_mask(events, hlt_paths, dataset, year)
-    # TODO 4 (selection): the channel selections (lepton multiplicities, extra-lepton vetoes, ...)
+    trig_singlemu: get_trigger_region_mask(events, hlt_paths, dataset, year, ['SingleMu']) & ak.fill_none((objects['l1'].pt > 25) & (objects['l1'].eta < 2.5), False) & objects['l1_match_singlemu']
+    trig_mutau: get_trigger_region_mask(events, hlt_paths, dataset, year, ['MuTau_PNet']) & ak.fill_none((objects['l1'].pt > 21) & (objects['l1'].pt <= 25) & (np.abs(objects['l1'].eta) < 2.1) & (objects['l2'].pt > 27) & (np.abs(objects['l2'].eta) < 2.3), False) & objects['l1_match_mutau'] & objects['l2_match_mutau']
+    trigger: selection_masks['trig_singlemu'] | selection_masks['trig_mutau']
+    one_muon: ak.num(objects['muons']) == 1
+    no_extra_muon: ak.num(objects['veto_muons']) == 1
+    electron_veto: ak.num(objects['veto_electrons']) == 0
+    atleast_one_tau: ak.num(objects['taus']) >= 1
+    study_den: (ak.num(objects['muons_study']) >= 1) & (ak.num(objects['taus_study']) >= 1)
   categories:
     gen_mutau:                     # truth mu tau_h, no reco requirement
       - gen_mutau
-    sel_mutau:                     # TODO 4: add your channel selections
+    den_mutau_study:
+      - study_den
+    sel_mutau:
       - goodvertex
       - lumimask
       - met_filters
+      - one_muon
+      - no_extra_muon
+      - electron_veto
+      - atleast_one_tau
       - one_pair
       - os_pair
     sel_mutau_trig:
@@ -46,6 +96,10 @@ event_selection:
       - lumimask
       - met_filters
       - trigger
+      - one_muon
+      - no_extra_muon
+      - electron_veto
+      - atleast_one_tau
       - one_pair
       - os_pair
 corrections:
@@ -60,17 +114,104 @@ corrections:
 plotting:
   category_labels:
     gen_mutau: 1_gen_full_region
-    sel_mutau: 2_selection_no_trigger
-    sel_mutau_trig: 3_selection_trigger
+    den_mutau_study: 2_trigger_study_denominator
+    sel_mutau: 3_selection_no_trigger
+    sel_mutau_trig: 4_selection_trigger
   group_labels:
     lepton: muon
   groups:
     lepton: ["mu_*"]
 histogram_config:
-  # TODO 6 (histograms): muon axes (isolation, ID, ...), the trigger turn-on / trigger-flag axes of
-  #   your trigger study (the trig_* layouts of htautau_etau.yaml) and the gen-level acceptance flag
-  #   in_gen_acc_mutau (select_acceptance_flags, analysis/selections/object_selections.py).
+  #  add_syst_axis: true
+  #  add_weight: true
   axes:
     mu_pt: {type: Regular, bins: 60, start: 0, stop: 300, label: '$p_T(\mu)$ [GeV]', expression: 'objects[''l1''].pt'}
+    mu_eta: {type: Regular, bins: 50, start: -2.5, stop: 2.5, label: '$\eta(\mu)$', expression: 'objects[''l1''].eta'}
+    mu_phi: {type: Regular, bins: 50, start: -3.14159, stop: 3.14159, label: '$\phi(\mu)$', expression: 'objects[''l1''].phi'}
+    mu_iso: {type: Regular, bins: 50, start: 0, stop: 0.3, label: '$\mu$ rel. isolation', expression: 'objects[''l1''].pfRelIso03_all'}
+    mu_dxy: {type: Regular, bins: 50, start: -0.05, stop: 0.05, label: '$\mu$ $d_{xy}$ [cm]', expression: 'objects[''l1''].dxy'}
+    mu_dz: {type: Regular, bins: 50, start: -0.2, stop: 0.2, label: '$\mu$ $d_z$ [cm]', expression: 'objects[''l1''].dz'}
+    mu_charge:
+      type: IntCategory
+      categories: [-1, 1]
+      label: $\mu$ charge
+      expression: objects['l1'].charge
+    mu_genflav:
+      type: IntCategory
+      categories: [0, 1, 3, 4, 5, 15, 22]
+      label: $\mu$ genPartFlav
+      expression: objects['l1'].genPartFlav
+      mc_only: true
+    turnon_lepton_pt:
+      type: Variable
+      edges: &id002 [25, 27, 29, 30, 31, 32, 33, 35, 40, 45, 50, 60, 80, 120]
+      label: leading $\mu$ $p_T$ [GeV]
+      expression: ak.fill_none(objects['muons_lead'].pt, np.nan)
+    turnon_lepton_eta:
+      type: Variable
+      edges: &id001 [-2.5, -2.4, -2.3, -2.1, -1.6, -1.2, -0.8, -0.4, 0, 0.4, 0.8, 1.2, 1.6, 2.1, 2.3, 2.4, 2.5]
+      label: leading $\mu$ $\eta$
+      expression: ak.fill_none(objects['muons_lead'].eta, np.nan)
+    turnon_tau_pt:
+      type: Variable
+      edges: [0, 20, 22, 24.6, 27, 30, 32.5, 35, 37.5, 40, 45, 50, 55, 60, 70, 85, 110, 150]
+      label: leading $\tau_h$ $p_T$ [GeV]
+      expression: ak.fill_none(objects['taus_lead'].pt, np.nan)
+    turnon_gen_lepton_pt:
+      type: Variable
+      edges: [0, 5, 10, 15, 20, 22, 25, 27, 29, 30, 31, 32, 33, 35, 40, 45, 50, 60, 80, 120]
+      label: gen $\mu$ $p_T$ [GeV]
+      expression: ak.fill_none(objects['gen_lepton'].pt, np.nan)
+    turnon_gen_lepton_eta:
+      type: Variable
+      edges: *id001
+      label: gen $\mu$ $\eta$
+      expression: ak.fill_none(objects['gen_lepton'].eta, np.nan)
+    turnon_gen_tau_pt:
+      type: Variable
+      edges: [0, 10, 15, 20, 25, 30, 32.5, 35, 37.5, 40, 45, 50, 55, 60, 70, 85, 110, 150]
+      label: gen $\tau_h^{vis}$ $p_T$ [GeV]
+      expression: ak.fill_none(objects['gen_vistau1'].pt, np.nan)
+    turnon_study_lepton_pt:
+      type: Variable
+      edges: *id002
+      label: leading $\mu$ $p_T$ [GeV] (study objects)
+      expression: ak.fill_none(objects['muons_study_lead'].pt, np.nan)
+    pass_SingleMu: {type: Boolean, label: SingleMu, expression: 'get_trigger_flag_mask(events, ''SingleMu'', year)'}
+    pass_MuTau_PNet: {type: Boolean, label: MuTau_PNet, expression: 'get_trigger_flag_mask(events, ''MuTau_PNet'', year)'}
+    pass_MuTau_DeepTau: {type: Boolean, label: MuTau_DeepTau, expression: 'get_trigger_flag_mask(events, ''MuTau_DeepTau'', year)'}
+    pass_union: {type: Boolean, label: passes the trigger union (pure OR of the adopted paths), expression: 'get_trigger_flags_or(events, [''SingleMu'', ''MuTau_PNet'', ''MuTau_DeepTau''], year)'}
+    pass_trig_singlemu: {type: Boolean, label: passes the gated trigger region trig_singlemu, expression: 'selection_masks[''trig_singlemu'']'}
+    pass_trig_mutau: {type: Boolean, label: passes the gated trigger region trig_mutau, expression: 'selection_masks[''trig_mutau'']'}
+    in_gen_acc: {type: Boolean, label: gen-level acceptance, expression: 'objects[''in_gen_acc_mutau'']'}
+    in_reco_acc: {type: Boolean, label: passes the reco selection, expression: 'category_masks[''sel_mutau'']'}
   layout:
     mu_pt: [mu_pt]
+    mu_eta: [mu_eta]
+    mu_phi: [mu_phi]
+    mu_iso: [mu_iso]
+    mu_dxy: [mu_dxy]
+    mu_dz: [mu_dz]
+    mu_charge: [mu_charge]
+    mu_genflav: [mu_genflav]
+    trig_reco: [turnon_lepton_pt, pass_MuTau_PNet, pass_SingleMu, pass_MuTau_DeepTau, pass_union, pass_trigger, pass_trig_singlemu, pass_trig_mutau,
+      gen_channel]
+    trig_reco_eta: [turnon_lepton_eta, pass_MuTau_PNet, pass_SingleMu, pass_MuTau_DeepTau, pass_union, pass_trigger, pass_trig_singlemu, pass_trig_mutau]
+    trig_reco_tau: [turnon_tau_pt, pass_MuTau_PNet, pass_SingleMu, pass_MuTau_DeepTau, pass_union, pass_trigger, pass_trig_singlemu, pass_trig_mutau]
+    trig_reco_jet: [turnon_jet1_pt, pass_MuTau_PNet, pass_SingleMu, pass_MuTau_DeepTau, pass_union, pass_trigger, pass_trig_singlemu, pass_trig_mutau]
+    trig_reco_met: [turnon_met_pt, pass_MuTau_PNet, pass_SingleMu, pass_MuTau_DeepTau, pass_union, pass_trigger, pass_trig_singlemu, pass_trig_mutau]
+    trig_gen: [turnon_gen_lepton_pt, pass_MuTau_PNet, pass_SingleMu, pass_MuTau_DeepTau, pass_union, pass_trigger, pass_trig_singlemu, pass_trig_mutau,
+      in_gen_acc, in_reco_acc]
+    trig_gen_eta: [turnon_gen_lepton_eta, pass_MuTau_PNet, pass_SingleMu, pass_MuTau_DeepTau, pass_union, pass_trigger, pass_trig_singlemu, pass_trig_mutau,
+      in_gen_acc, in_reco_acc]
+    trig_gen_tau: [turnon_gen_tau_pt, pass_MuTau_PNet, pass_SingleMu, pass_MuTau_DeepTau, pass_union, pass_trigger, pass_trig_singlemu, pass_trig_mutau,
+      in_gen_acc, in_reco_acc]
+    trig_study: [turnon_study_lepton_pt, pass_MuTau_PNet, pass_SingleMu, pass_MuTau_DeepTau, pass_union, pass_trigger, pass_trig_singlemu, pass_trig_mutau]
+
+      #    higgs_mass_vis_by_tauwp: [higgs_mass_vis_wp, l2_vse_tight, l2_vsjet_tight]
+      #    higgs_pt_by_tauwp: [higgs_pt_wp, l2_vse_tight, l2_vsjet_tight]
+      #    tau_pt_by_tauwp: [tau_pt_wp, l2_vse_tight, l2_vsjet_tight]
+      #    mt_lepton_met_by_tauwp: [mt_lepton_met_wp, l2_vse_tight, l2_vsjet_tight]
+      #    higgs_dzeta_by_tauwp: [higgs_dzeta_wp, l2_vse_tight, l2_vsjet_tight]
+      #    higgs_mt_tot_by_tauwp: [higgs_mt_tot_wp, l2_vse_tight, l2_vsjet_tight]
+      #    higgs_mass_col_by_tauwp: [higgs_mass_col_wp, l2_vse_tight, l2_vsjet_tight]

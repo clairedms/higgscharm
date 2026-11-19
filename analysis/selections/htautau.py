@@ -11,7 +11,11 @@ from coffea.nanoevents.methods import candidate
 GEN_CHANNEL = {"none": 0, "mutau": 1, "etau": 2, "tautau": 3, "leptonic": 4}
 
 # pair-ranking recipes: (key, ascending) from the most to the least significant
-# TODO (mu tau_h): RANK_MUTAU, the ranking of the (muon, tau_h) candidates
+RANK_MUTAU = [
+    (lambda p: p.l1.pfRelIso04_all, True), # most isolated muon
+    (lambda p: p.l1.pt, False), # then highest muon pT
+    (lambda p: p.l2.pt, False), # then highest tau pT
+]
 RANK_ETAU = [
     (lambda p: p.l1.pfRelIso03_all, True),
     (lambda p: p.l1.pt, False),

@@ -172,6 +172,5 @@ if __name__ == "__main__":
             line = line.replace("IMAGE", f'"{args.image}"')
             line = line.replace("MEMORY", args.memory)
             condor_file.write(line)
-
     if args.submit:
         subprocess.run(["condor_submit", local_condor])

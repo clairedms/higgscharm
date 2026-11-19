@@ -39,6 +39,7 @@ def parse_args():
     p.add_argument("--extension", nargs="*", default=["png"])
     p.add_argument("--log", action="store_true")
     p.add_argument("--no-index", action="store_true", help="do not regenerate README.md / index.html")
+    p.add_argument("--stack",action="store_true", help="stack the background distributions")
     return p.parse_args()
 
 
@@ -48,6 +49,14 @@ def draw(ax, h, label, color, density, log):
         integral = values.sum()
         h = h / integral if integral > 0 else h
     hep.histplot(h, ax=ax, label=label, color=color, histtype="step", linewidth=1.8, flow="none")
+    if log:
+        ax.set_yscale("log")
+
+def draw_stacked(ax, hists, labels, colors, log):
+    hep.histplot(hists, ax=ax, label=labels,  histtype="fill", linewidth=1.8, flow="none", stack=True,sort="yield")
+
+    total = sum(hists)
+    hep.histplot(total, ax=ax, histtype="band", label="background unc.", facecolor="none", edgecolor="gray", hatch="////", linewidth=0)
     if log:
         ax.set_yscale("log")
 
@@ -103,17 +112,54 @@ def main():
                 continue
             fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6.5))
             try:
+                labs, projs, projs_density, cols = [0],[0],[0],[0]
                 for process, h in hists.items():
                     proj = h.project(variable)
                     label = PROCESS_LABELS.get(process, process)
-                    draw(ax1, proj, f"{label} ({proj.sum().value:.2f} ev)", colors.get(process), False, args.log)
-                    draw(ax2, proj, label, colors.get(process), True, args.log)
-                ax1.set_ylabel(f"Events / bin ({lumi * 1e-3:.1f} fb$^{{-1}}$)"); ax2.set_ylabel("a.u.")
+                    color = colors.get(process)
+                    draw(ax1, proj, f"{label} ({proj.sum().value:.2f} ev)", color, False, args.log)
+                    draw(ax2, proj, label, color, True, args.log)
+
+                    if args.stack:# and (process != "H+c"):
+                        values = proj.values()
+                        integral = values.sum()
+                        proj_density = proj / integral if integral > 0 else proj
+                        if process == "H+c":
+                            labs[0] = label
+                            projs[0] = proj
+                            projs_density[0] = proj_density
+                            cols[0] = color
+                        else:
+                            labs.append(label)
+                            projs.append(proj)
+                            projs_density.append(proj_density)
+                            cols.append(color)
+
                 for ax in (ax1, ax2):
                     ax.set_xlabel(xlabel); ax.grid(alpha=0.3)
                     ax.legend(fontsize=10, title=f"{title} [{category_folder(config, category)}]", title_fontsize=10)
                     cms_label(ax, lumi)
                 savefig(fig, cat_dir / group_of(config, variable) / variable, args.extension)
+                plt.close(fig)
+
+                if args.stack:
+                    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6.5))
+                    
+                    draw_stacked(ax1, projs[1:], [f"{label} ({proj.sum().value:.2f} ev)" for label,proj in zip(labs[1:],projs[1:])], cols[1:], args.log)
+                    draw_stacked(ax2, projs_density[1:], labs[1:], cols[1:], args.log)
+
+                    draw(ax1, projs[0], f"{labs[0]} ({projs[0].sum().value:.2f} ev)", cols[0], False, args.log)
+                    draw(ax2, projs[0], labs[0], cols[0], True, args.log)
+
+                    ax1.set_ylabel(f"Events / bin ({lumi * 1e-3:.1f} fb$^{{-1}}$)"); ax2.set_ylabel("a.u.")
+                    ax1.set_ylim(bottom=10**(-1))
+                    for ax in (ax1, ax2):
+                        ax.set_xlabel(xlabel); ax.grid(alpha=0.3)
+                        ax.legend(fontsize=10, title=f"{title} [{category_folder(config, category)}]", title_fontsize=10)
+                        cms_label(ax, lumi)
+                    new_variable_name = f"{variable}_stacked"
+                    savefig(fig, cat_dir / group_of(config, variable) / new_variable_name , args.extension)
+
             except Exception as exc:   # one bad axis must not stop the whole run
                 logging.warning(f"{category}/{variable}: not plotted ({exc})")
             finally:

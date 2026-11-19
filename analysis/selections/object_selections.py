@@ -10,6 +10,7 @@ from analysis.selections.htautau import (
     GEN_CHANNEL,
     RANK_ETAU,
     RANK_TAUTAU,
+    RANK_MUTAU,
     pt_sorted,
     to_candidates,
     gen_htautau_channel,
@@ -32,9 +33,6 @@ from analysis.selections import (
     select_candidate_cjet_dphi,
 )
 
-
-# select_htt_pair_mutau placeholder: warn once per process
-_MUTAU_PLACEHOLDER_WARNED = False
 
 
 class ObjectSelector:
@@ -653,21 +651,7 @@ class ObjectSelector:
         self.objects["htt_pair"] = pairs[:, :1]
 
     def select_htt_pair_mutau(self, obj_name):
-        """TODO (mu tau_h): build the (muon, tau_h) pair candidates and keep the best-ranked one,
-        as select_htt_pair_etau does below (build_htt_pair + a ranking recipe in htautau.py).
-
-        Placeholder: stores an EMPTY pair collection (with the right l1 = muon / l2 = tau_h record
-        structure), so the workflow runs but every pair-based selection is empty."""
-        global _MUTAU_PLACEHOLDER_WARNED
-        if not _MUTAU_PLACEHOLDER_WARNED:
-            _MUTAU_PLACEHOLDER_WARNED = True
-            warnings.warn(
-                "select_htt_pair_mutau is a placeholder: no mu tau_h pair is built "
-                "(analysis/selections/object_selections.py)",
-                RuntimeWarning,
-            )
-        pairs = ak.cartesian({"l1": self.objects["muons"], "l2": self.objects["taus"]}, axis=1)
-        self._store_pair(pairs[:, :0])
+        self._store_pair(build_htt_pair(self.objects["muons"], self.objects["taus"], False, RANK_MUTAU))
 
     def select_htt_pair_etau(self, obj_name):
         self._store_pair(build_htt_pair(self.objects["electrons"], self.objects["taus"], False, RANK_ETAU))
@@ -774,10 +758,12 @@ class ObjectSelector:
         evaluated on generator objects); always plain booleans"""
         el = self.objects["gen_electrons"]
         vt = self.objects["gen_vistaus"]
+        mu = self.objects["gen_muons"]
         el_in = ((el.pt > 25) & (np.abs(el.eta) < 2.1)) | ((el.pt > 31) & (np.abs(el.eta) < 2.5))
+        mu_in = ((mu.pt > 25) & (np.abs(mu.eta) < 2.4)) | ((mu.pt > 21) & (np.abs(mu.eta) < 2.1))
         tau30 = (vt.pt > 30) & (np.abs(vt.eta) < 2.3)
         tau30_25 = (vt.pt > 30) & (np.abs(vt.eta) < 2.5)
         fill = lambda mask: ak.fill_none(ak.values_astype(mask, bool), False)
-        # TODO (mu tau_h): in_gen_acc_mutau, the gen-level image of your mu tau_h object selection
         self.objects["in_gen_acc_etau"] = fill(ak.any(el_in, axis=1) & ak.any(tau30, axis=1))
+        self.objects["in_gen_acc_mutau"] = fill(ak.any(mu_in, axis=1) & ak.any(tau30, axis=1))
         self.objects["in_gen_acc_tautau"] = fill(ak.sum(tau30_25, axis=1) >= 2)

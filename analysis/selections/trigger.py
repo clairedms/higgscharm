@@ -43,8 +43,8 @@ _missing_hlt_warned = set()
 # every leg listed under the kind of the pair leg (muon, electron or tau).
 TRIGOBJ_BITS = {
     "muon": {
-        # TODO (mu tau_h): the muon legs of the triggers you use (read the bit meanings from the
-        # TrigObj_filterBits branch title of a 2024 NanoAODv15 file)
+        "singlemu": [1],        # Iso, not 1mu, important difference?
+        "mutau": [13],          # 1mu-1tau PNet cross-trigger muon leg (is bit 6 the DeepTau cross path like for etau?)
     },
     "electron": {
         # dedicated hltEle30WPTightGsfTrackIsoFilter bit; bit 1 (hltEle*WPTight*TrackIsoFilter*) is a
@@ -53,10 +53,10 @@ TRIGOBJ_BITS = {
         "etau": [17],           # 1e-1tau PNet cross-trigger electron leg (bit 7 = the DeepTau cross path, not used)
     },
     "tau": {
-        # TODO (mu tau_h): the tau leg of a mu-tau cross trigger, if you use one
         "etau": [12],           # e-tau cross-trigger tau leg
         "ditau": [11],          # di-tau leg
         "ditaujet": [14],       # di-tau + PFJet tau leg
+        "mutau": [13],          # mu-tau cross-trigger tau leg
     },
     "jet": {
         "ditaujet": [17],       # DiTau+Jet (Jet) Signal

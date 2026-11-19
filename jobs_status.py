@@ -79,6 +79,11 @@ def parse_args():
         action="store_true",
         help="Run fetch.py only once by merging all failing sites and datasets into a single group",
     )
+    parser.add_argument(
+        "--dont_submit",
+        action="store_true",
+        help="Disable Condor job submission. If provided, it just builds condor files",
+    )
     return parser.parse_args()
 
 
@@ -397,7 +402,7 @@ def update_input_filesets_for_group(
     print("Fileset regeneration for this group completed.\n")
 
 
-def resubmit_jobs(job_dir, jobnum_missing, datasets_with_missing_jobs, workflow, year):
+def resubmit_jobs(job_dir, jobnum_missing, datasets_with_missing_jobs, workflow, year,submit=True):
     """
     Prepare and resubmit only the jobs that are missing output files.
 
@@ -441,12 +446,15 @@ def resubmit_jobs(job_dir, jobnum_missing, datasets_with_missing_jobs, workflow,
         submit_text = condor_file.read_text().replace("jobnum.txt", "missing.txt")
         condor_file.write_text(submit_text)
         to_resubmit.append(str(condor_file))
+    
+    if submit == True:
+        for submit_file in to_resubmit:
+            print(f"Submitting {submit_file}")
+            subprocess.run(["condor_submit", submit_file], check=True)
 
-    for submit_file in to_resubmit:
-        print(f"Submitting {submit_file}")
-        subprocess.run(["condor_submit", submit_file], check=True)
-
-    print("Job resubmission completed.\n")
+        print("Job resubmission completed.\n")
+    else:
+        print(f"condor submit files are {to_resubmit}.\n")
 
 
 def main():
@@ -553,6 +561,7 @@ def main():
             datasets_with_missing_jobs,
             args.workflow,
             args.year,
+            submit = not args.dont_submit
         )
 
 

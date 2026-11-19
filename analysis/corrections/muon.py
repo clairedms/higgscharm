@@ -141,6 +141,10 @@ class MuonWeights:
                 weight=nominal_weights,
             )
 
+    SINGLE_MUON_TRIGGER_PATHS = {"loose": "NUM_IsoMu24_or_Mu50_or_CascadeMu100_or_HighPtTkMu100_DEN_CutBasedIdGlobalHighPt_and_TkIsoLoose", "medium": "NUM_IsoMu24_DEN_CutBasedIdMedium_and_PFIsoMedium","tight":"NUM_IsoMu24_DEN_CutBasedIdTight_and_PFIsoTight"}
+    SINGLE_ELECTRON_TRIGGER_YEARS = {"2024": "2024Prompt"}
+    SINGLE_ELECTRON_TRIGGER_PT_MIN = 25.0   # lower edge of the EGM Ele30 binning (flow=error)
+
     def add_region_trigger_weights(self, region_mask, id_wp, iso_wp, path):
         """Single-muon trigger scale factor for the events of one trigger region.
 
@@ -157,6 +161,31 @@ class MuonWeights:
             "(analysis/corrections/muon.py): set `trigger: false` in event_weights.muon "
             "until it is"
         )
+
+        if path != "IsoMu24":
+            raise ValueError(f"no muon trigger SF for path {path!r} (only IsoMu24)")
+        if id_wp not in self.SINGLE_MUON_TRIGGER_PATHS:
+            raise ValueError(f"no IsoMu24 SF for muon id {id_wp!r}")
+        if self.year not in self.SINGLE_MUON_TRIGGER_YEARS:
+            raise ValueError(f"region-aware IsoMu24 SFs are only wired for {list(self.SINGLE_MUON_TRIGGER_YEARS)}")
+        correction = load_correction_set(correction_files["muon_hlt"][self.year])["Electron-HLT-SF"]
+        region_mask = np.asarray(region_mask, dtype=bool)
+        leading = ak.firsts(self.electrons[ak.argsort(self.electrons.pt, ascending=False)])
+        if (region_mask & ak.to_numpy(ak.is_none(leading))).any():
+            raise ValueError("electron trigger region contains events without a selected electron")
+        pt = ak.to_numpy(ak.fill_none(leading.pt, 35.0)).astype(np.float64)
+        sc_eta = ak.to_numpy(ak.fill_none(self.sc_eta(leading), 0.0)).astype(np.float64)
+        below = region_mask & (pt < self.SINGLE_ELECTRON_TRIGGER_PT_MIN)
+        if below.any() and (path, self.year) not in ElectronWeights._clamp_warned:
+            ElectronWeights._clamp_warned.add((path, self.year))
+            warnings.warn(
+                f"{below.sum()} electrons in the {path} trigger region below "
+                f"{self.SINGLE_ELECTRON_TRIGGER_PT_MIN} GeV: SF evaluated at the edge",
+                RuntimeWarning,
+            )
+        pt = np.maximum(pt, self.SINGLE_ELECTRON_TRIGGER_PT_MIN)
+        year = self.SINGLE_ELECTRON_TRIGGER_YEARS[self.year]
+        hlt_path = self.SINGLE_ELECTRON_TRIGGER_PATHS[id_wp]
 
     def get_id_weights(self, id_wp, syst):
         """Compute muon ID weights"""

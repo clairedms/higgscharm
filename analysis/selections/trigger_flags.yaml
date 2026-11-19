@@ -109,7 +109,10 @@
   SingleEle:
     - Ele30_WPTight_Gsf
   # ---- H->tautau (one flag per HLT path) ----
-  # TODO (mu tau_h): the mu-tau cross-trigger flags you want to use / study
+  MuTau_PNet:
+    - IsoMu20_eta2p1_PNetTauhPFJet27_Loose_eta2p3_CrossL1
+  MuTau_DeepTau:
+    - IsoMu20_eta2p1_LooseDeepTauPFTauHPS27_eta2p1_CrossL1
   EleTau_PNet:
     - Ele24_eta2p1_WPTight_Gsf_PNetTauhPFJet30_Loose_eta2p3_CrossL1
   EleTau_DeepTau:
