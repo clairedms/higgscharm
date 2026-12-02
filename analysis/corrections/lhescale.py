@@ -22,21 +22,21 @@ def add_scalevar_weight(events, weights_container, shift):
     if shift is None:
         if len(lhe_weights) > 0:
             if len(lhe_weights[0]) == 9:
-                nom = lhe_weights[:, 4]
+                central = lhe_weights[:, 4]
                 weights_container.add(
                     "scalevar_muR",
                     nom,
-                    lhe_weights[:, 1] / nom,
-                    lhe_weights[:, 7] / nom,
+                    lhe_weights[:, 7]/central,
+                    lhe_weights[:, 1]/central,
                 )
                 weights_container.add(
                     "scalevar_muF",
                     nom,
-                    lhe_weights[:, 3] / nom,
-                    lhe_weights[:, 5] / nom,
+                    lhe_weights[:, 5]/central,
+                    lhe_weights[:, 3]/central,
                 )
                 weights_container.add(
-                    "scalevar_muR_muF", nom, lhe_weights[:, 0], lhe_weights[:, 8]
+                    "scalevar_muR_muF", nom, lhe_weights[:, 8]/central, lhe_weights[:, 0]/central
                 )
             elif len(lhe_weights[0]) > 1:
                 print("Scale variation vector has length ", len(lhe_weights[0]))

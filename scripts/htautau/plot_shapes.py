@@ -53,7 +53,7 @@ def draw(ax, h, label, color, density, log):
         ax.set_yscale("log")
 
 def draw_stacked(ax, hists, labels, colors, log):
-    hep.histplot(hists, ax=ax, label=labels,  histtype="fill", linewidth=1.8, flow="none", stack=True,sort="yield")
+    hep.histplot(hists, ax=ax, label=labels,  histtype="fill", color=colors, linewidth=1.8, flow="none", stack=True,sort="yield")
 
     total = sum(hists)
     hep.histplot(total, ax=ax, histtype="band", label="background unc.", facecolor="none", edgecolor="gray", hatch="////", linewidth=0)

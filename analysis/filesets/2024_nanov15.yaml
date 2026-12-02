@@ -366,7 +366,7 @@ WtoTauNu:
 TTto2L2Nu:
   era: mc
   query: TTto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v3/NANOAODSIM
-  process: tt
+  process: Top quark
   key:
     - tt
     - tt_semileptonic
@@ -374,31 +374,31 @@ TTto2L2Nu:
 TTto4Q:
   era: mc
   query: TTto4Q_TuneCP5_13p6TeV_powheg-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: tt
+  process: Top quark
   key: tt
   xsec: 418.61
 TTtoLNu2Q:
   era: mc
   query: TTtoLNu2Q_TuneCP5_13p6TeV_powheg-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: tt
+  process: Top quark
   key: tt
   xsec: 404.63
 TWminusto2L2Nu:
   era: mc
   query: TWminusto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: Single Top
+  process: Top quark
   key: singletop
   xsec: 4.66
 TWminusto4Q:
   era: mc
   query: TWminusto4Q_TuneCP5_13p6TeV_powheg-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: Single Top
+  process: Top quark
   key: singletop
   xsec: 19.98
 TWminustoLNu2Q:
   era: mc
   query: TWminustoLNu2Q_TuneCP5_13p6TeV_powheg-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: Single Top
+  process: Top quark
   key: singletop
   xsec: 19.31
 # t-channel single top, 4FS decay-split (powheg-madspin), cms-generators single-top table:
@@ -410,43 +410,43 @@ TWminustoLNu2Q:
 TbarBQto2Q:
   era: mc
   query: TbarBQto2Q-t-channel-4FS_TuneCP5_13p6TeV_powheg-madspin-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: Single Top
+  process: Top quark
   key: singletop
   xsec: 46.73
 TbarBQtoLNu:
   era: mc
   query: TbarBQtoLNu-t-channel-4FS_TuneCP5_13p6TeV_powheg-madspin-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: Single Top
+  process: Top quark
   key: singletop
   xsec: 28.5
 TbarWplusto2L2Nu:
   era: mc
   query: TbarWplusto2L2Nu_TuneCP5_13p6TeV_powheg-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: Single Top
+  process: Top quark
   key: singletop
   xsec: 4.66
 TbarWplusto4Q:
   era: mc
   query: TbarWplusto4Q_TuneCP5_13p6TeV_powheg-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: Single Top
+  process: Top quark
   key: singletop
   xsec: 19.98
 TbarWplustoLNu2Q:
   era: mc
   query: TbarWplustoLNu2Q_TuneCP5_13p6TeV_powheg-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: Single Top
+  process: Top quark
   key: singletop
   xsec: 19.31
 TBbarQto2Q:
   era: mc
   query: TBbarQto2Q-t-channel-4FS_TuneCP5_13p6TeV_powheg-madspin-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: Single Top
+  process: Top quark
   key: singletop
   xsec: 77.26
 TBbarQtoLNu:
   era: mc
   query: TBbarQtoLNu-t-channel-4FS_TuneCP5_13p6TeV_powheg-madspin-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: Single Top
+  process: Top quark
   key: singletop
   xsec: 47.4
 WW:
@@ -469,96 +469,96 @@ ZZ:
     - diboson
     - zz
   xsec: 16.70
-WZto3LNu:
-  era: mc
-  query: WZto3LNu_TuneCP5_13p6TeV_powheg-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: WZ
-  key: wz
-  xsec: 4.924
+    #WZto3LNu:
+  #  era: mc
+    #  query: WZto3LNu_TuneCP5_13p6TeV_powheg-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
+    #  process: WZ_to_3LNu
+    #  key: wz
+    #  xsec: 4.924
 ZZto4L:
   era: mc
   query: ZZto4L_TuneCP5_13p6TeV_powheg-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: qqToZZ
+  process: Diboson
   key: qqtozz
   xsec: 1.39
 GluGlu2Zto2E2Mu:
   era: mc
   query: GluGlu2Zto2E2Mu_TuneCP5_13p6TeV_mcfm-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: ggToZZ
+  process: Diboson
   key: ggtozz
   xsec: 0.006
 GluGlu2Zto2E2Tau:
   era: mc
   query: GluGlu2Zto2E2Tau_TuneCP5_13p6TeV_mcfm-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: ggToZZ
+  process: Diboson
   key: ggtozz
   xsec: 0.006
 GluGlu2Zto2Mu2Tau:
   era: mc
   query: GluGlu2Zto2Mu2Tau_TuneCP5_13p6TeV_mcfm-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: ggToZZ
+  process: Diboson
   key: ggtozz
   xsec: 0.006
 GluGlu2Zto4E:
   era: mc
   query: GluGlu2Zto4E_TuneCP5_13p6TeV_mcfm-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: ggToZZ
+  process: Diboson
   key: ggtozz
   xsec: 0.003
 GluGlu2Zto4Mu:
   era: mc
   query: GluGlu2Zto4Mu_TuneCP5_13p6TeV_mcfm-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: ggToZZ
+  process: Diboson
   key: ggtozz
   xsec: 0.003
 GluGlu2Zto4Tau:
   era: mc
   query: GluGlu2Zto4Tau_TuneCP5_13p6TeV_mcfm-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: ggToZZ
+  process: Diboson
   key: ggtozz
   xsec: 0.003
 bbH_Hto2Zto4L:
   era: mc
   query: BBH-Hto2Zto4L_Par-M-125_TuneCP5_13p6TeV_jhugen-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: H(125)
+  process: H(125) reducible
   key: higgs
   xsec: 0.000144
 GluGluHtoZZto4L:
   era: mc
   query: GluGluH-Hto2Zto4L_Par-M-125_TuneCP5_13p6TeV_powheg-jhugen-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: H(125) 
+  process: H(125) reducible
   key: higgs
   xsec: 0.01434
 VBFHto2Zto4L:
   era: mc
   query: VBFH-Hto2Zto4L_Par-M-125_TuneCP5_13p6TeV_powheg-jhugen-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: H(125) 
+  process: H(125) reducible
   key: higgs
   xsec: 0.00112
 ZHto2Zto4L:
   era: mc
   query: ZH-Hto2Z_Fil-4L_Par-M-125_TuneCP5_13p6TeV_powhegMINLO-jhugen-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: H(125) 
+  process: H(125) reducible
   key: higgs
   xsec: 0.000775
 WminusH_Hto2Zto4L:
   era: mc
   query: WminusH-Hto2Zto4L_Par-M-125_TuneCP5_13p6TeV_powhegMINLO-jhugen-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: H(125)
+  process: H(125) reducible
   key: higgs
   xsec: 0.000156
 WplusH_Hto2Zto4L:
   era: mc
   query: WplusH-Hto2Zto4L_Par-M-125_TuneCP5_13p6TeV_powhegMINLO-jhugen-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: H(125) 
+  process: H(125) reducible
   key: higgs
   xsec: 0.000244
-TTH_Hto2Z:
-  era: mc
-  query: TTH-Hto2Zto4L_Par-M-125_TuneCP5_13p6TeV_powheg-jhugen-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: H(125) 
-  key: higgs
-  xsec: 0.00312
+    #TTH_Hto2Z:
+    #  era: mc
+    #  query: TTH-Hto2Zto4L_Par-M-125_TuneCP5_13p6TeV_powheg-jhugen-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
+    #  process: H(125) 
+    #  key: higgs
+    #  xsec: 0.00312
 # ---------------------------------------------------------------------------------
 # SM H(125) backgrounds (no ttH->tautau or ggZH->tautau sample exists in this campaign).
 # sigma: LHC Higgs WG 13.6 TeV ("ad interim" extrapolation, mH = 125.00 GeV),
@@ -576,37 +576,37 @@ TTH_Hto2Z:
 GluGluHto2Tau:
   era: mc
   query: GluGluHto2Tau_Par-M-125_TuneCP5_13p6TeV_powhegMINNLO-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: ggH_htt
+  process: H(125) htautau
   key: ggh_tautau
   xsec: 3.2748
 VBFHto2Tau:
   era: mc
   query: VBFH-HTo2Tau_Par-M-125_TuneCP5_13p6TeV_powheg-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: qqH_htt
+  process: H(125) htautau
   key: qqh_tautau
   xsec: 0.25569
 WplusH_Hto2Tau:
   era: mc
   query: WplusH-Hto2TauUncorrelatedDecay_Par-M-125_TuneCP5_13p6TeV_powhegMINNLO-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: VH_htt
+  process: H(125) htautau
   key: vh_tautau
   xsec: 0.055734
 WminusH_Hto2Tau:
   era: mc
   query: WminusH-Hto2TauUncorrelatedDecay_Par-M-125_TuneCP5_13p6TeV_powhegMINNLO-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: VH_htt
+  process: H(125) htautau
   key: vh_tautau
   xsec: 0.035595
 ZH_Hto2Tau:
   era: mc
   query: ZH-Hto2TauUncorrelatedDecay_Par-M-125_TuneCP5_13p6TeV_powhegMINNLO-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v6/NANOAODSIM
-  process: VH_htt
+  process: H(125) htautau
   key: vh_tautau
   xsec: 0.050655
 TTH_HtoNon2B:
   era: mc
   query: TTH-HtoNon2B_Par-M-125_TuneCP5_13p6TeV_powheg-pythia8/RunIII2024Summer24NanoAODv15-150X_mcRun3_2024_realistic_v2-v2/NANOAODSIM
-  process: ttH_nonbb
+  process: ttHnonBB
   key: tth_nonbb
   xsec: 0.23803
 # ---------------------------------------------------------------------------------
@@ -624,9 +624,9 @@ HplusCharm_HtoTauTau:
   key: hc_tautau
   xsec: 0.006082
 HplusBottom_HtoTauTau:
-  era: signal
+  era: mc
   query: null
   path: /eos/user/a/ademoor/HcTT/bH_fullsim_Summer24_v1_merged/tranche[12]/*.root
-  process: H+b
+  process: H(125) htautau
   key: hb_tautau
   xsec: 0.045194
